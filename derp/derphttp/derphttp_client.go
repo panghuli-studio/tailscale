@@ -699,12 +699,14 @@ func (c *Client) DialRegionTLS(ctx context.Context, reg *tailcfg.DERPRegion) (tl
 	}()
 	err = tlsConn.Handshake()
 	if err != nil {
+		tcpConn.Close()
 		return nil, nil, nil, err
 	}
 	select {
 	case done <- true:
 		return tlsConn, tcpConn, node, nil
 	case <-ctx.Done():
+		tcpConn.Close()
 		return nil, nil, nil, ctx.Err()
 	}
 }
