@@ -1,0 +1,23 @@
+# Minimal CI for the panghuli patches: only the packages they touch.
+name: panghuli CI
+
+on:
+  pull_request:
+    branches: [panghuli]
+  push:
+    branches: [panghuli]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    # panghuli-lxd only serves private repositories; this fork is public.
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - run: go test ./derp/derphttp/...
